@@ -139,4 +139,6 @@ Kot prijavljen uporabnik želim pomotoma izbrisane fotografije obnoviti iz koša
 - `npm run build`: uspešno.
 - Maven z JDK 25: 35 testov, brez napak; od tega 18 novih testov za koš in povezano delovanje.
 - Dodatno sta bila preverjena migracija v PostgreSQL pogonu PGlite in prikaz React komponente z obnovo, napako povezave, manjkajočim albumom in praznim košem.
-- Pred združitvijo ostane ročni preizkus z lokalnim PostgreSQL in brskalnikom po seznamu v navodilih paketa.
+- Ročno preverjeno: premik fotografije v koš, obnova v album,
+  umik javne objave ob izbrisu ter obnova fotografije po brisanju albuma.
+  Vsi navedeni preizkusi so uspeli.

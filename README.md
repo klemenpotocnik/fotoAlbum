@@ -25,10 +25,11 @@ FotoAlbum je spletna aplikacija za organiziranje digitalnih fotografij v zasebne
 - Označevanje fotografij kot priljubljenih in prikaz samo priljubljenih.
 - Filtriranje fotografij po obdobju nastanka in branje datuma iz metapodatkov EXIF.
 - Brisanje posameznih fotografij, vseh fotografij albuma ali vseh albumov.
+- Koš z obnovitvijo fotografij v 30 dneh in samodejnim čiščenjem.
 
 ### Delovanje sistema
 
-Uporabniški vmesnik React pošilja zahteve REST v Spring Boot. Backend v PostgreSQL shranjuje uporabnike, njihove albume in podatke o fotografijah, slikovne datoteke pa v mapo `uploads`. Gesla shranjuje kot BCrypt hash. Prijavo ohranja strežniška seja v piškotku `HttpOnly`; zahteve, ki spreminjajo podatke, so zaščitene s CSRF. Backend preverja lastništvo pri dostopu do zasebnih slikovnih datotek in množičnem brisanju. Pri brisanju fotografije odstrani zapis iz baze in datoteko z diska.
+Uporabniški vmesnik React pošilja zahteve REST v Spring Boot. Backend v PostgreSQL shranjuje uporabnike, njihove albume in podatke o fotografijah, slikovne datoteke pa v mapo `uploads`. Gesla shranjuje kot BCrypt hash. Prijavo ohranja strežniška seja v piškotku `HttpOnly`; zahteve, ki spreminjajo podatke, so zaščitene s CSRF. Backend preverja lastništvo pri dostopu do zasebnih slikovnih datotek in množičnem brisanju. Pri brisanju fotografijo premakne v koš, kjer jo lahko lastnik obnovi v 30 dneh. Po izteku roka redno opravilo dokončno odstrani zapis in datoteko.
 
 Omejitvi velikosti sta 10 MB za posamezno fotografijo in 100 MB za celotno zahtevo. Fotografije brez prepoznanega datuma EXIF ostanejo brez datuma nastanka; pri nefiltriranem razvrščanju se uporabi datum nalaganja. Datumski filter upošteva datum nastanka, zato fotografij brez tega podatka ne vključi med rezultate.
 
@@ -95,7 +96,7 @@ priljubljene in jih filtrira po datumu nastanka. Tako lažje najde
 Uporabniki lahko izbrane fotografije objavijo v javni galeriji, kjer so
 prijavljenim uporabnikom na voljo njihove objave in objave drugih. Načrtovane
 nadgradnje vključujejo všečkanje in komentiranje objav, deljenje albumov prek
-povezave ter koš za obnovitev izbrisanih fotografij.
+povezave. Koš omogoča obnovitev izbrisanih fotografij v 30 dneh.
 
 ### Ključne funkcionalnosti
 
@@ -115,11 +116,12 @@ povezave ter koš za obnovitev izbrisanih fotografij.
 - Filtriranje albumov po kategoriji.
 - Objava in umik lastne fotografije ter ogled javne galerije po prijavi.
 
+- Koš z možnostjo obnovitve fotografij v 30 dneh in samodejnim dokončnim izbrisom.
+
 ### Načrtovane funkcionalnosti
 
 - Všečkanje in komentiranje javnih objav za prijavljene uporabnike.
 - Deljenje posameznega albuma prek povezave, ki prejemniku omogoča ogled albuma.
-- Premik izbrisanih fotografij v koš. Uporabnik jih lahko obnovi v 30 dneh po izbrisu, po izteku tega roka pa jih aplikacija samodejno in dokončno izbriše.
 
 ### Obseg rešitve in morebitne omejitve
 
@@ -154,7 +156,7 @@ Diagram prikazuje registracijo, prijavo ter delo z zasebno zbirko albumov in fot
 
 ## Razredni diagram
 
-Prikazuje uporabniške račune, albume, kategorije, fotografije in načrtovane nadgradnje: javne objave, deljenje ter koš. Načrtovani razredi so označeni vijolično.
+Diagram iz Vaje 7 prikazuje uporabniške račune, albume, kategorije, fotografije in načrtovane nadgradnje. Vijolična označuje načrtovano stanje ob nastanku diagrama; javne objave in koš sta izvedena pri Vaji 8.
 
 ![Razredni diagram FotoAlbum](docs/razredni-diagram/razredni-diagram.svg)
 
@@ -181,9 +183,9 @@ Prikazuje uporabniške račune, albume, kategorije, fotografije in načrtovane n
 | `PhotoSearch` | Statična `normalize(query)` pripravi iskalni niz; `matches(title, description, query)` poišče besedilo v naslovu ali opisu ne glede na velikost črk. |
 | `AlbumShare` | Načrtovana povezava za ogled albuma z enoličnim žetonom in datumom preklica. `isActive()` preveri, ali povezava še velja. |
 | `AlbumShareService` | Načrtovani `createLink` in `revokeLink` ustvarita oziroma prekličeta povezavo. `viewSharedAlbum`, `listSharedPhotos` in `readSharedPhoto` omogočajo ogled prek veljavnega žetona. |
-| `PhotoTrashService` | Načrtovani `moveToTrash` premakne fotografijo v koš, `listTrash` vrne koš, `restore` obnovi fotografijo v lasten album, `purgeExpired` pa po 30 dneh odstrani zapis in datoteko. |
+| `PhotoTrashService` | `moveToTrash` premakne fotografijo v koš, `listTrash` vrne koš, `restore` obnovi fotografijo v lasten album, opravilo `PhotoTrashCleanup` pa po 30 dneh pokliče dokončni izbris. |
 
-Pri razredu `Photo` sta načrtovana `deletedAt` in neposredna povezava z lastnikom. Fotografija v košu lahko ostane brez albuma; zato je povezava z albumom `0..1`. Obnoviti jo je mogoče pred iztekom 30 dni v izbran lasten album, nato sledi samodejni dokončni izbris. Fotografije v košu niso javno vidne; premik v koš odstrani njihovo javno objavo. Delilna povezava omogoča samo ogled in jo lastnik lahko prekliče.
+Pri razredu `Photo` sta dodana `deletedAt` in neposredna povezava z lastnikom. Fotografija v košu lahko ostane brez albuma; zato je povezava z albumom `0..1`. Obnoviti jo je mogoče pred iztekom 30 dni v izbran lasten album, nato sledi samodejni dokončni izbris. Fotografije v košu niso javno vidne; premik v koš odstrani njihovo javno objavo. Delilna povezava omogoča samo ogled in jo lastnik lahko prekliče.
 
 ## Primeri uporabe
 
@@ -338,9 +340,9 @@ Geslo v primeru zamenjaj z lastnim. Če baza ali račun že obstajata, uporabi n
 
 Pred prvim zagonom aplikacije ustvari bazo `fotoalbum`, kot je prikazano zgoraj, in vanjo dodaj pripravljeno shemo iz datoteke [`backend/database/001_accounts.sql`](backend/database/001_accounts.sql).
 
-V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi izvedi datoteke od `001_accounts.sql` do `006_photo_posts.sql` iz mape `backend/database` v številčnem vrstnem redu.
+V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi izvedi datoteke od `001_accounts.sql` do `007_photo_trash.sql` iz mape `backend/database` v številčnem vrstnem redu.
 
-Pri nadgradnji obstoječe baze izvedi manjkajoče migracije v številčnem vrstnem redu. Če imaš že izvedene migracije 001–005, pred zagonom backenda izvedi [`006_photo_posts.sql`](backend/database/006_photo_posts.sql). Ta doda tabelo za objave in ohrani obstoječe fotografije zasebne.
+Pri nadgradnji obstoječe baze izvedi manjkajoče migracije v številčnem vrstnem redu. Če imaš že izvedene migracije 001–005, pred zagonom backenda izvedi [`006_photo_posts.sql`](backend/database/006_photo_posts.sql). Ta doda tabelo za objave in ohrani obstoječe fotografije zasebne. Nato izvedi še [`007_photo_trash.sql`](backend/database/007_photo_trash.sql), ki pripravi koš in lastništvo fotografij. Če je migracija 006 že izvedena, izvedi samo 007. Pred migracijo ustavi backend in ga po uspešnem zaključku ponovno zaženi.
 
 ### 4.4 Nastavitve baze in shranjevanja
 
@@ -445,7 +447,8 @@ Po zagonu obeh delov aplikacije in PostgreSQL ročno preveri:
 - Označevanje in odstranjevanje priljubljenosti ter prikaz samo priljubljenih fotografij.
 - Filtriranje po datumu nastanka s fotografijami, ki vsebujejo datum EXIF.
 - Ohranitev podatkov po ponovnem nalaganju strani.
-- Brisanje fotografij ter odstranitev pripadajočih datotek iz mape `uploads`.
+- Premik fotografij v koš, ohranitev datotek in obnovitev v izbran lasten album.
+- Umik javne objave ob premiku v koš in ohranitev fotografij po brisanju albuma.
 
 ### 5.3 Commit in pull request
 
@@ -500,7 +503,7 @@ Uporabljaj opisna imena razredov CSS, ohrani povezavo sloga s komponento in prev
 
 - [Primeri uporabe](docs/primeri-uporabe.md)
 - [Uporabniške zgodbe: podatki in iskanje fotografij](docs/user-stories.md)
-- [Uporabniška zgodba za javno galerijo](docs/user-stories_v2.md)
+- [Uporabniške zgodbe Vaje 8: javna galerija in koš](docs/user-stories_v2.md)
 
 
 
@@ -508,3 +511,10 @@ Uporabljaj opisna imena razredov CSS, ohrani povezavo sloga s komponento in prev
 V galeriji vnesi del naslova ali opisa in izberi **Išči**. Iskanje prikazuje lastne fotografije in ne razlikuje velikih in malih črk. Vnos ima največ 100 znakov. **Počisti iskanje** odstrani besedilni filter.
 
 Zgodba in podnalogi: [US-IVAN-01](docs/user-stories.md#us-ivan-01-iskanje-fotografij-po-naslovu-in-opisu).
+
+
+### Koš in obnova fotografij
+
+V navigaciji izberi **Koš**. Pri fotografiji izberi lasten ciljni album in klikni **Obnovi**. Fotografije so na voljo 30 dni od izbrisa; nato obnova ni več mogoča. Obnovitev ne objavi slike ponovno. Če nimaš albuma, ga najprej ustvari na domači strani. Čiščenje teče po zagonu in nato vsako uro; ob ugasnjenem backendu se izvede po naslednjem zagonu. Pred uporabo izvedi migracijo `007_photo_trash.sql`.
+
+Zgodba, sprejemni kriteriji in podrobnosti izvedbe: [US-IVAN-02](docs/user-stories_v2.md#us-ivan-02-koš-in-obnova-fotografij).

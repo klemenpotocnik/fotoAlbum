@@ -479,3 +479,17 @@ račun je predpogoj za prijavo.
 
 - Iskanje ne uspe. Sistem prikaže napako in ohrani iskalni niz za ponovni poskus. Napake ne prikaže kot iskanje brez zadetkov.
 - Prijavna seja poteče. Sistem zahteva ponovno prijavo; fotografije drugih uporabnikov niso dostopne prek iskanja.
+
+
+## PU-16: Koš in obnova fotografij
+
+**Akter:** prijavljen uporabnik. **Predpogoj:** uporabnik ima fotografijo v košu, ki še ni stara 30 dni. **Povezava:** razširitev brisanja fotografij iz PU-09; izvedba US-IVAN-02.
+
+1. Uporabnik odpre Koš.
+2. Sistem prikaže njegove še obnovljive fotografije in rok obnove.
+3. Uporabnik izbere lasten album in Obnovi.
+4. Sistem preveri lastništvo in rok, počisti čas izbrisa ter sliko vrne v izbrani album.
+
+**Alternative:** brez albuma sistem ponudi povezavo za njegovo ustvarjanje; neveljaven vnos zavrne s 400, tuj vir s 404, že aktivno sliko s 409 in potek roka s 410. Napaka povezave ohrani izbiro za ponovitev.
+
+**Spremenjeno brisanje PU-09:** fotografije se ob izbrisu posamezne slike, vseh slik albuma ali albuma premaknejo v koš; datoteka se takrat ohrani. Objava se odstrani. Brisanje albuma odstrani povezavo na album, ohrani pa lastnika fotografije. Redno opravilo po 30 dneh dokončno odstrani zapis in datoteko. Odstranjenega albuma ni mogoče obnoviti, njegove fotografije pa je mogoče obnoviti v drug lasten album.
