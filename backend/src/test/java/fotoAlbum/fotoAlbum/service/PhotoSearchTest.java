@@ -35,7 +35,7 @@ class PhotoSearchTest {
         albums = mock(AlbumRepository.class);
         CurrentUser current = mock(CurrentUser.class);
         when(current.id()).thenReturn(7L);
-        service = new PhotoService(photos, albums, current, "uploads");
+        service = new PhotoService(photos, albums, current, mock(PhotoTrashService.class), "uploads");
         Album album = new Album("Izleti");
         album.setId(3L);
         sea = photo(11L, album, "Morje", null);
