@@ -126,3 +126,19 @@ export async function setPhotoFavorite(id, favorite) {
     return response.json();
 }
 
+
+export async function getTrashPhotos() {
+    return (await apiFetch('/api/trash/photos')).json();
+}
+
+export function getTrashPhotoUrl(id) {
+    return `/api/trash/photos/${id}/file`;
+}
+
+export async function restorePhoto(id, albumId) {
+    await apiFetch(`/api/trash/photos/${id}/restore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ albumId }),
+    });
+}
