@@ -28,7 +28,7 @@ function PhotoDeleteModal({
                     }
                 </p>
 
-                <p>Dejanja ni mogoče razveljaviti.</p>
+                <p>Fotografije bodo premaknjene v koš. Obnoviš jih lahko v 30 dneh.</p>
 
                 {error && <p role="alert">{error}</p>}
 

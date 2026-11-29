@@ -15,6 +15,7 @@ export default function Navbar() {
     return <nav className="main-nav" aria-label="Glavna navigacija">
         <Link to={user ? '/' : '/login'} className="brand">Foto Album</Link>
         {user && <NavLink to="/public" className="nav-public-link">Javne fotografije</NavLink>}
+        {user && <NavLink to="/trash" className="nav-public-link">Koš</NavLink>}
         {user && <div className="nav-account"><span>{user.email}</span>
             <button onClick={logout} disabled={busy}>{busy ? 'Odjava …' : 'Odjava'}</button>
         </div>}

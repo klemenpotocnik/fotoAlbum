@@ -42,7 +42,7 @@ class PublicPhotoTest {
         photos = mock(PhotoRepository.class);
         current = mock(CurrentUser.class);
         when(current.id()).thenReturn(7L);
-        PhotoService photoService = new PhotoService(photos, mock(AlbumRepository.class), current, uploads.toString());
+        PhotoService photoService = new PhotoService(photos, mock(AlbumRepository.class), current, mock(PhotoTrashService.class), uploads.toString());
         mvc = MockMvcBuilders.standaloneSetup(new PublicPhotoController(new PublicPhotoService(posts, photos, current, photoService)))
                 .setControllerAdvice(new ApiExceptionHandler()).build();
 

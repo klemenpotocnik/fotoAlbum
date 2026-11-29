@@ -30,6 +30,9 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<?> validation(MethodArgumentNotValidException ex) {
+        if (ex.getBindingResult().getTarget() instanceof fotoAlbum.fotoAlbum.dto.PhotoRestoreRequest) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Izberi veljaven album za obnovitev."));
+        }
         return ResponseEntity.badRequest().body(Map.of("message",
                 "Preveri vnesene podatke. E-pošta mora biti veljavna, geslo mora imeti vsaj 8 znakov, naslov albuma pa ne sme biti prazen."));
     }

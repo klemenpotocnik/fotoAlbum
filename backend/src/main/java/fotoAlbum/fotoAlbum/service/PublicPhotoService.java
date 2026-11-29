@@ -30,7 +30,8 @@ public class PublicPhotoService {
     }
 
     public boolean isPublished(Long photoId) {
-        photos.findByIdAndAlbumOwnerId(photoId, current.id()).orElseThrow(this::photoNotFound);
+        Photo photo = photos.findByIdAndAlbumOwnerId(photoId, current.id()).orElseThrow(this::photoNotFound);
+        if (photo.getDeletedAt() != null) throw photoNotFound();
         return posts.existsByPhotoId(photoId);
     }
 
@@ -38,6 +39,7 @@ public class PublicPhotoService {
     public boolean setPublished(Long photoId, boolean published) {
         Photo photo = photos.findForUpdateByIdAndAlbumOwnerId(photoId, current.id())
                 .orElseThrow(this::photoNotFound);
+        if (photo.getDeletedAt() != null) throw photoNotFound();
         if (published) {
             if (!posts.existsByPhotoId(photoId)) {
                 posts.save(new PhotoPost(photo));
@@ -51,6 +53,7 @@ public class PublicPhotoService {
     public List<PublicPhotoResponse> list() {
         return posts.findAllByOrderByPublishedAtDescIdDesc().stream()
                 .map(PhotoPost::getPhoto)
+                .filter(photo -> photo.getDeletedAt() == null && photo.getAlbum() != null)
                 .map(photo -> {
                     String email = photo.getAlbum().getOwner().getEmail();
                     int separator = email.lastIndexOf('@');
@@ -62,6 +65,7 @@ public class PublicPhotoService {
 
     public Resource getFile(Long photoId) {
         Photo photo = posts.findPublishedPhoto(photoId).orElseThrow(this::photoNotFound);
+        if (photo.getDeletedAt() != null || photo.getAlbum() == null) throw photoNotFound();
         return photoService.readPhotoFile(photo);
     }
 

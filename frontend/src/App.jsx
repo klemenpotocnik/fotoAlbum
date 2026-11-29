@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import AlbumDetails from './pages/AlbumDetails';
 import AuthPage from './pages/AuthPage';
 import PublicPhotos from './pages/PublicPhotos';
+import Trash from './pages/Trash';
 
 function ProtectedRoute() {
     const { user } = useAuth();
@@ -29,6 +30,7 @@ function AppContent() {
                 <Route path="/" element={<Home />} />
                 <Route path="/albums/:id" element={<AlbumDetails />} />
                 <Route path="/public" element={<PublicPhotos />} />
+                <Route path="/trash" element={<Trash />} />
             </Route>
             <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
         </Routes>

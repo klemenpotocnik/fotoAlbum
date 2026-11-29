@@ -22,7 +22,7 @@ function DeleteConfirmModal({ album, onConfirm, onCancel, deleting, deleteAll = 
                 </p>
 
                 <p className="delete-warning">
-                    Tega dejanja ni mogoče razveljaviti.
+                    Album bo izbrisan. Njegove fotografije lahko v 30 dneh obnoviš iz koša v drug album.
                 </p>
 
                 <div className="delete-actions">

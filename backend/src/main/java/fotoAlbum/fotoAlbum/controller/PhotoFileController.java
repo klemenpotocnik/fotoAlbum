@@ -33,6 +33,7 @@ public class PhotoFileController {
         Resource resource = photoService.getPhotoFile(id);
 
         return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
                 .contentType(imageContentType(resource))
                 .body(resource);
     }

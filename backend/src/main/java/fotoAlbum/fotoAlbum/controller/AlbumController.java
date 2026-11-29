@@ -83,17 +83,19 @@ public class AlbumController {
         album.setCategory(category(request));
         return AlbumResponse.from(albums.save(album));
     }
+    @Transactional
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
         Album album = owned(id);
-        photos.deleteAllPhotosByAlbumId(id);
+        photos.detachPhotosByAlbumId(id);
         albums.delete(album);
         return ResponseEntity.ok("Album uspešno izbrisan");
     }
+    @Transactional
     @DeleteMapping("/all")
     public ResponseEntity<String> deleteAll() {
         for (Album album : albums.findByOwnerId(current.id())) {
-            photos.deleteAllPhotosByAlbumId(album.getId());
+            photos.detachPhotosByAlbumId(album.getId());
             albums.delete(album);
         }
         return ResponseEntity.ok("Vsi tvoji albumi so bili uspešno izbrisani");

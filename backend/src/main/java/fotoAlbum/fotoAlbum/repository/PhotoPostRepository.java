@@ -14,9 +14,11 @@ public interface PhotoPostRepository extends JpaRepository<PhotoPost, Long> {
 
     Optional<PhotoPost> findByPhotoId(Long photoId);
 
+    @Query("select post from PhotoPost post join fetch post.photo p join fetch p.album a join fetch a.owner "
+            + "where p.deletedAt is null order by post.publishedAt desc, post.id desc")
     @EntityGraph(attributePaths = {"photo", "photo.album", "photo.album.owner"})
     List<PhotoPost> findAllByOrderByPublishedAtDescIdDesc();
 
-    @Query("select post.photo from PhotoPost post where post.photo.id = :photoId")
+    @Query("select post.photo from PhotoPost post where post.photo.id = :photoId and post.photo.deletedAt is null")
     Optional<Photo> findPublishedPhoto(Long photoId);
 }

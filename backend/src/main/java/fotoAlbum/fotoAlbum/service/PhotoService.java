@@ -35,16 +35,19 @@ public class PhotoService {
     private final AlbumRepository albumRepository;
     private final Path uploadDirectory;
     private final CurrentUser current;
+    private final PhotoTrashService trash;
 
     public PhotoService(
             PhotoRepository photoRepository,
             AlbumRepository albumRepository,
             CurrentUser current,
+            PhotoTrashService trash,
             @Value("${app.upload-dir:uploads}") String uploadDir
     ) {
         this.photoRepository = photoRepository;
         this.albumRepository = albumRepository;
         this.current = current;
+        this.trash = trash;
         Path uploadPath = Path.of(uploadDir);
         // IntelliJ can start in the repository root, Maven in the backend directory.
         if (uploadDir.equals("uploads") && Files.isRegularFile(Path.of("backend", "pom.xml"))) {
@@ -115,6 +118,7 @@ public class PhotoService {
             // Shranimo podatke v PostgreSQL
             Photo photo = new Photo();
             photo.setAlbum(album);
+            photo.setOwner(album.getOwner());
             photo.setFilename(file.getOriginalFilename());
             photo.setFilePath(storedFilename);
             photo.setDateTaken(dateTaken);
@@ -251,39 +255,11 @@ public class PhotoService {
 
 
     public void deletePhoto(Long photoId) {
+        trash.moveToTrash(photoId);
+    }
 
-        // poišče fotografijo v podatkovni bazi
-        Photo photo = photoRepository.findByIdAndAlbumOwnerId(photoId, current.id())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Fotografija ne obstaja"
-                ));
-
-        // pridobi pot do datoteke
-        Path filePath = uploadDirectory
-                .resolve(photo.getFilePath())
-                .normalize();
-
-        if (!filePath.startsWith(uploadDirectory)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Neveljavna pot do fotografije"
-            );
-        }
-
-        // izbriše datoteko z diska
-        try {
-            Files.deleteIfExists(filePath);
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Napaka pri brisanju datoteke",
-                    e
-            );
-        }
-
-        // odstrani zapis iz PostgreSQL
-        photoRepository.delete(photo);
+    public void detachPhotosByAlbumId(Long albumId) {
+        trash.detachAlbum(albumId);
     }
 
     public void deleteAllPhotosByAlbumId(Long albumId) {

@@ -36,7 +36,7 @@ class PhotoDetailsTest {
         photos = mock(PhotoRepository.class);
         CurrentUser current = mock(CurrentUser.class);
         when(current.id()).thenReturn(7L);
-        service = new PhotoService(photos, mock(AlbumRepository.class), current, "uploads");
+        service = new PhotoService(photos, mock(AlbumRepository.class), current, mock(PhotoTrashService.class), "uploads");
         Album album = new Album("Izlet");
         album.setId(3L);
         photo = new Photo();
