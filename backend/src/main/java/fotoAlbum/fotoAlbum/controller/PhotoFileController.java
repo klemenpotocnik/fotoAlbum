@@ -32,15 +32,17 @@ public class PhotoFileController {
 
         Resource resource = photoService.getPhotoFile(id);
 
+        return ResponseEntity.ok()
+                .contentType(imageContentType(resource))
+                .body(resource);
+    }
+
+    static MediaType imageContentType(Resource resource) {
         String filename = resource.getFilename();
-        MediaType mediaType = filename != null
+        return filename != null
                 && filename.toLowerCase().endsWith(".png")
                 ? MediaType.IMAGE_PNG
                 : MediaType.IMAGE_JPEG;
-
-        return ResponseEntity.ok()
-                .contentType(mediaType)
-                .body(resource);
     }
 
 

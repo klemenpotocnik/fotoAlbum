@@ -212,7 +212,10 @@ public class PhotoService {
                         HttpStatus.NOT_FOUND,
                         "Fotografija ne obstaja"
                 ));
+        return readPhotoFile(photo);
+    }
 
+    Resource readPhotoFile(Photo photo) {
         try {
             Path filePath = uploadDirectory
                     .resolve(photo.getFilePath())

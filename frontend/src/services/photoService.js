@@ -20,6 +20,26 @@ export function getPhotoUrl(photoId) {
     return `${API_URL}/photos/${photoId}/file`;
 }
 
+export function getPublicPhotoUrl(photoId) {
+    return `${API_URL}/public/photos/${photoId}/file`;
+}
+
+export async function getPublicPhotos() {
+    return (await apiFetch(`${API_URL}/public/photos`)).json();
+}
+
+export async function getPhotoPublication(id) {
+    return (await apiFetch(`${API_URL}/photos/${id}/publication`)).json();
+}
+
+export async function setPhotoPublication(id, published) {
+    return (await apiFetch(`${API_URL}/photos/${id}/publication`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ published }),
+    })).json();
+}
+
 
 export async function uploadPhotos(albumId, files) {
     const formData = new FormData();

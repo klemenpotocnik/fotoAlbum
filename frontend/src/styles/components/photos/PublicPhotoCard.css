@@ -1,0 +1,36 @@
+.public-photo-card {
+    background: var(--color-mariner-50);
+    border: 1px solid var(--color-mariner-200);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.public-photo-card p {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.public-photo-card button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-mariner-100);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.public-photo-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: inherit;
+}
+
+.public-photo-card h2 {
+    margin: 12px 0 0;
+}

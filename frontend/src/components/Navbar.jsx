@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 
 export default function Navbar() {
@@ -14,6 +14,7 @@ export default function Navbar() {
     }
     return <nav className="main-nav" aria-label="Glavna navigacija">
         <Link to={user ? '/' : '/login'} className="brand">Foto Album</Link>
+        {user && <NavLink to="/public" className="nav-public-link">Javne fotografije</NavLink>}
         {user && <div className="nav-account"><span>{user.email}</span>
             <button onClick={logout} disabled={busy}>{busy ? 'Odjava …' : 'Odjava'}</button>
         </div>}

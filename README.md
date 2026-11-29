@@ -21,13 +21,14 @@ FotoAlbum je spletna aplikacija za organiziranje digitalnih fotografij v zasebne
 - Nalaganje ene ali več fotografij JPG oziroma PNG v izbrani album.
 - Pregled vseh fotografij ali fotografij posameznega albuma ter prikaz podrobnosti.
 - Dodajanje, urejanje in odstranjevanje naslova ter opisa fotografije.
+- Objava lastnih fotografij in ogled javne galerije za prijavljene uporabnike.
 - Označevanje fotografij kot priljubljenih in prikaz samo priljubljenih.
 - Filtriranje fotografij po obdobju nastanka in branje datuma iz metapodatkov EXIF.
 - Brisanje posameznih fotografij, vseh fotografij albuma ali vseh albumov.
 
 ### Delovanje sistema
 
-Uporabniški vmesnik React pošilja zahteve REST v Spring Boot. Backend v PostgreSQL shranjuje uporabnike, njihove albume in podatke o fotografijah, slikovne datoteke pa v mapo `uploads`. Gesla shranjuje kot BCrypt hash. Prijavo ohranja strežniška seja v piškotku `HttpOnly`; zahteve, ki spreminjajo podatke, so zaščitene s CSRF. Backend preverja lastništvo tudi pri slikovnih datotekah in množičnem brisanju. Pri brisanju fotografije odstrani zapis iz baze in datoteko z diska.
+Uporabniški vmesnik React pošilja zahteve REST v Spring Boot. Backend v PostgreSQL shranjuje uporabnike, njihove albume in podatke o fotografijah, slikovne datoteke pa v mapo `uploads`. Gesla shranjuje kot BCrypt hash. Prijavo ohranja strežniška seja v piškotku `HttpOnly`; zahteve, ki spreminjajo podatke, so zaščitene s CSRF. Backend preverja lastništvo pri dostopu do zasebnih slikovnih datotek in množičnem brisanju. Pri brisanju fotografije odstrani zapis iz baze in datoteko z diska.
 
 Omejitvi velikosti sta 10 MB za posamezno fotografijo in 100 MB za celotno zahtevo. Fotografije brez prepoznanega datuma EXIF ostanejo brez datuma nastanka; pri nefiltriranem razvrščanju se uporabi datum nalaganja. Datumski filter upošteva datum nastanka, zato fotografij brez tega podatka ne vključi med rezultate.
 
@@ -91,11 +92,10 @@ Albume lahko razvrsti po kategorijah, fotografije pa označi kot
 priljubljene in jih filtrira po datumu nastanka. Tako lažje najde
 želene fotografije tudi v večji zbirki.
 
-Z načrtovano nadgradnjo bodo lahko uporabniki izbrane fotografije objavili
-na javni strani, kjer bodo zbrane njihove objave in objave drugih
-uporabnikov. Objave bodo lahko všečkali in komentirali, albume pa delili
-prek povezave. Koš bo uporabnikom omogočil obnovitev pomotoma izbrisanih
-fotografij.
+Uporabniki lahko izbrane fotografije objavijo v javni galeriji, kjer so
+prijavljenim uporabnikom na voljo njihove objave in objave drugih. Načrtovane
+nadgradnje vključujejo všečkanje in komentiranje objav, deljenje albumov prek
+povezave ter koš za obnovitev izbrisanih fotografij.
 
 ### Ključne funkcionalnosti
 
@@ -113,11 +113,10 @@ fotografij.
 - Dodajanje lastne kategorije prek možnosti Drugo, ki se shrani
   za uporabo pri drugih uporabnikovih albumih.
 - Filtriranje albumov po kategoriji.
+- Objava in umik lastne fotografije ter ogled javne galerije po prijavi.
 
 ### Načrtovane funkcionalnosti
 
-- Javno objavljanje fotografij, ki jih uporabnik izbere iz svoje zbirke.
-- Javna stran za ogled lastnih objav in objav drugih uporabnikov.
 - Všečkanje in komentiranje javnih objav za prijavljene uporabnike.
 - Deljenje posameznega albuma prek povezave, ki prejemniku omogoča ogled albuma.
 - Premik izbrisanih fotografij v koš. Uporabnik jih lahko obnovi v 30 dneh po izbrisu, po izteku tega roka pa jih aplikacija samodejno in dokončno izbriše.
@@ -125,8 +124,8 @@ fotografij.
 ### Obseg rešitve in morebitne omejitve
 
 Aplikacija je namenjena uporabi prek spletnega brskalnika. Albumi in
-fotografije so privzeto zasebni. Na javni strani bodo vidne le fotografije,
-ki jih lastniki izrecno objavijo. Povezava do deljenega albuma bo omogočala
+fotografije so privzeto zasebni. Prijavljeni uporabniki v javni galeriji vidijo
+fotografije, ki jih lastniki izrecno objavijo. Povezava do deljenega albuma bo omogočala
 ogled tega albuma. Skupno urejanje albumov, obdelava fotografij in nalaganje
 videoposnetkov niso vključeni v obseg rešitve.
 
@@ -339,9 +338,9 @@ Geslo v primeru zamenjaj z lastnim. Če baza ali račun že obstajata, uporabi n
 
 Pred prvim zagonom aplikacije ustvari bazo `fotoalbum`, kot je prikazano zgoraj, in vanjo dodaj pripravljeno shemo iz datoteke [`backend/database/001_accounts.sql`](backend/database/001_accounts.sql).
 
-V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi po vrsti izvedi datoteke `001_accounts.sql`, `002_album_categories.sql`, `003_predefined_categories.sql`, `004_custom_categories.sql` in `005_photo_details.sql` iz mape `backend/database`. S tem pripraviš uporabnike, albume, kategorije in fotografije, vključno s poljema za naslov ter opis.
+V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi izvedi datoteke od `001_accounts.sql` do `006_photo_posts.sql` iz mape `backend/database` v številčnem vrstnem redu.
 
-Pri nadgradnji obstoječe baze, v kateri so migracije 001–004 že izvedene, izvedi samo [`005_photo_details.sql`](backend/database/005_photo_details.sql). Ta doda neobvezni polji brez spreminjanja obstoječih fotografij. Backend preverja shemo baze, zato mora biti migracija izvedena pred njegovim zagonom.
+Pri nadgradnji obstoječe baze izvedi manjkajoče migracije v številčnem vrstnem redu. Če imaš že izvedene migracije 001–005, pred zagonom backenda izvedi [`006_photo_posts.sql`](backend/database/006_photo_posts.sql). Ta doda tabelo za objave in ohrani obstoječe fotografije zasebne.
 
 ### 4.4 Nastavitve baze in shranjevanja
 
@@ -379,6 +378,8 @@ Odpri http://localhost:5173 oziroma naslov, izpisan v terminalu. Backend je na h
 ### 4.7 Preverjanje delovanja
 
 Odpri http://localhost:5173. Najprej se prikaže prijava; prek povezave Ustvari račun se registriraj, nato se prijavi. Nov račun ima prazno zbirko. Ustvari album, naloži JPG ali PNG in preveri priljubljene ter ohranitev prijave ob osvežitvi. Gumb Odjava vrne na prijavo.
+
+V podrobnostih fotografije izberi **Objavi** in jo poišči v razdelku **Javne fotografije** tudi z drugim računom. Po kliku na fotografijo se odpre njen opis. V podrobnostih iste fotografije izberi **Umakni objavo** in osveži javno galerijo drugega računa.
 
 Neposreden neprijavljen klic `/api/albums` vrne `401`, ne praznega seznama. Tuj ali neobstoječ album oziroma fotografija prijavljenemu uporabniku vrne `404`. Zapisovalna zahteva brez veljavnega žetona CSRF vrne `403`.
 
@@ -499,6 +500,7 @@ Uporabljaj opisna imena razredov CSS, ohrani povezavo sloga s komponento in prev
 
 - [Primeri uporabe](docs/primeri-uporabe.md)
 - [Uporabniške zgodbe: podatki in iskanje fotografij](docs/user-stories.md)
+- [Uporabniška zgodba za javno galerijo](docs/user-stories_v2.md)
 
 
 

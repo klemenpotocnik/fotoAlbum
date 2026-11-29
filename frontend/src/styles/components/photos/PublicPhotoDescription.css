@@ -1,0 +1,33 @@
+.public-photo-description {
+    box-sizing: border-box;
+    width: min(90vw, 480px);
+    max-height: 85dvh;
+    padding: 24px;
+    border: 1px solid var(--color-mariner-200);
+    border-radius: 12px;
+    background: var(--color-mariner-50);
+    color: var(--text-h);
+    text-align: left;
+}
+
+.public-photo-description::backdrop {
+    background: rgb(12 36 69 / 0.6);
+}
+
+.public-photo-description p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.public-photo-description form {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.public-photo-description button {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}

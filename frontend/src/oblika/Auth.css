@@ -128,6 +128,15 @@ a:focus-visible {
     font-weight: 700;
 }
 
+.main-nav .nav-public-link {
+    color: var(--color-mariner-50);
+    text-underline-offset: 4px;
+}
+
+.nav-public-link[aria-current="page"] {
+    font-weight: 700;
+}
+
 .nav-account {
     display: flex;
     align-items: center;

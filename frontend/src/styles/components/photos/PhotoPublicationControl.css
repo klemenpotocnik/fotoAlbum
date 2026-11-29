@@ -1,0 +1,11 @@
+.photo-publication-button {
+    color: #fff;
+}
+
+.photo-publication-button[data-published="false"] {
+    background-color: #15803d;
+}
+
+.photo-publication-button[data-published="true"] {
+    background-color: var(--color-danger);
+}

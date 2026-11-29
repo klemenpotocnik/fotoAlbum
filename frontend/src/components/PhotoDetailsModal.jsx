@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { getPhotoById, updatePhotoDetails } from '../services/photoService';
 import PhotoDetailsForm from './photos/PhotoDetailsForm';
+import PhotoPublicationControl from './photos/PhotoPublicationControl';
 import '../oblika/PhotoDetailsModal.css';
 
 function PhotoDetailsModal({ photoId, onClose, onPhotoChange }) {
@@ -114,6 +115,7 @@ function PhotoDetailsModal({ photoId, onClose, onPhotoChange }) {
                                 ? new Date(photo.uploadedAt).toLocaleString('sl-SI')
                                 : 'Ni podatka'}
                         </p>
+                        <PhotoPublicationControl key={photo.id} photoId={photo.id} />
                     </div>
                 )}
             </div>
