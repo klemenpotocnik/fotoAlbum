@@ -8,6 +8,7 @@ import fotoAlbum.fotoAlbum.model.Photo;
 import fotoAlbum.fotoAlbum.repository.AlbumRepository;
 import fotoAlbum.fotoAlbum.repository.PhotoRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,7 +30,6 @@ class PhotoDetailsTest {
     private PhotoRepository photos;
     private PhotoService service;
     private Photo photo;
-    private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
@@ -51,12 +51,11 @@ class PhotoDetailsTest {
         photo.setDescription("Prejšnji opis");
         when(photos.findByIdAndAlbumOwnerId(11L, 7L)).thenReturn(Optional.of(photo));
         when(photos.save(any(Photo.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        mvc = MockMvcBuilders.standaloneSetup(new PhotoFileController(service))
-                .setControllerAdvice(new ApiExceptionHandler()).build();
     }
 
     @Test
     void updateNormalizesTextAndPreservesPhoto() {
+        // Robne presledke odstranimo, prelom med vrsticama opisa pa ohranimo.
         var result = service.updateDetails(11L, new PhotoDetailsRequest("  Morje  ", "\n Prva vrstica\nDruga vrstica \n"));
 
         assertEquals("Morje", result.title());
@@ -72,6 +71,7 @@ class PhotoDetailsTest {
 
     @Test
     void acceptsMaximumLengthsAfterTrimming() {
+        // Omejitev dolžine velja za očiščeno vrednost naslova.
         var result = service.updateDetails(11L,
                 new PhotoDetailsRequest(" " + "a".repeat(100) + " ", "b".repeat(2000)));
         assertEquals(100, result.title().length());
@@ -80,6 +80,7 @@ class PhotoDetailsTest {
 
     @Test
     void clearsOptionalFieldsAndAllowsOnlyOneField() {
+        // Prazen vnos, presledki in tabulator pomenijo, da podatek ni nastavljen.
         var result = service.updateDetails(11L, new PhotoDetailsRequest(" \n ", null));
         assertNull(result.title());
         assertNull(result.description());
@@ -93,6 +94,7 @@ class PhotoDetailsTest {
 
     @Test
     void rejectsOversizedFieldsWithoutChangingEitherValue() {
+        // Predolgo je samo eno polje, saj mora zavrnitev ohraniti obe stari vrednosti.
         for (var request : List.of(new PhotoDetailsRequest("a".repeat(101), "Nov opis"),
                 new PhotoDetailsRequest("Nov naslov", "b".repeat(2001)))) {
             var error = assertThrows(ResponseStatusException.class, () -> service.updateDetails(11L, request));
@@ -105,6 +107,7 @@ class PhotoDetailsTest {
 
     @Test
     void rejectsPhotoOutsideCurrentUsersCollection() {
+        // Iskanje je omejeno na zbirko trenutnega uporabnika.
         when(photos.findByIdAndAlbumOwnerId(11L, 7L)).thenReturn(Optional.empty());
         var error = assertThrows(ResponseStatusException.class,
                 () -> service.updateDetails(11L, new PhotoDetailsRequest("Naslov", "Opis")));
@@ -113,26 +116,39 @@ class PhotoDetailsTest {
         assertEquals("Prejšnji naslov", photo.getTitle());
     }
 
-    @Test
-    void endpointSavesAndReturnsDetailsOnFollowingRead() throws Exception {
-        mvc.perform(put("/api/photos/11").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"  Morje  \",\"description\":\"Opis\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Morje"))
-                .andExpect(jsonPath("$.description").value("Opis"))
-                .andExpect(jsonPath("$.filename").value("original.jpg"));
-        mvc.perform(get("/api/photos/11"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Morje"))
-                .andExpect(jsonPath("$.description").value("Opis"));
-    }
+    @Nested
+    class HttpApiTests {
+        private MockMvc mvc;
 
-    @Test
-    void endpointRejectsLongTitleWithUsefulMessage() throws Exception {
-        mvc.perform(put("/api/photos/11").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"title\":\"" + "a".repeat(101) + "\",\"description\":\"Opis\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Naslov fotografije lahko vsebuje največ 100 znakov."));
-        verify(photos, never()).save(any());
+        @BeforeEach
+        void setUpMockMvc() {
+            mvc = MockMvcBuilders.standaloneSetup(new PhotoFileController(service))
+                    .setControllerAdvice(new ApiExceptionHandler()).build();
+        }
+
+        @Test
+        void endpointSavesAndReturnsDetailsOnFollowingRead() throws Exception {
+            mvc.perform(put("/api/photos/11").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"title\":\"  Morje  \",\"description\":\"Opis\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.title").value("Morje"))
+                    .andExpect(jsonPath("$.description").value("Opis"))
+                    .andExpect(jsonPath("$.filename").value("original.jpg"));
+            // Naslednje branje mora vrniti isti posodobljeni naslov in opis.
+            mvc.perform(get("/api/photos/11"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.title").value("Morje"))
+                    .andExpect(jsonPath("$.description").value("Opis"));
+        }
+
+        @Test
+        void endpointRejectsLongTitleWithUsefulMessage() throws Exception {
+            // Sporočilo odjemalcu pove, na koliko znakov mora skrajšati naslov.
+            mvc.perform(put("/api/photos/11").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"title\":\"" + "a".repeat(101) + "\",\"description\":\"Opis\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("Naslov fotografije lahko vsebuje največ 100 znakov."));
+            verify(photos, never()).save(any());
+        }
     }
 }

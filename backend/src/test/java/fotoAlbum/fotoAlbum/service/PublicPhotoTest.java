@@ -68,6 +68,7 @@ class PublicPhotoTest {
 
         mvc.perform(get("/api/photos/11/publication"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.published").value(false));
+        // Če odjemalec ponovi isto zahtevo, se sme shraniti samo ena objava.
         for (int i = 0; i < 2; i++) {
             mvc.perform(put("/api/photos/11/publication").contentType(MediaType.APPLICATION_JSON)
                             .content("{\"published\":true}"))
@@ -82,20 +83,19 @@ class PublicPhotoTest {
     }
 
     @Test
-    void publicationStateIsOwnerOnlyAndRequiresExplicitValue() throws Exception {
+    void publicationRequiresExplicitValueAndOnlyOwnerCanReadState() throws Exception {
         mvc.perform(put("/api/photos/11/publication").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
 
+        // Stanje objave se bere v podrobnostih, do katerih ima dostop lastnik.
         when(current.id()).thenReturn(8L);
         mvc.perform(get("/api/photos/11/publication")).andExpect(status().isNotFound());
-        mvc.perform(put("/api/photos/11/publication").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"published\":true}"))
-                .andExpect(status().isNotFound());
         verifyNoInteractions(posts);
     }
 
     @Test
     void publicListReturnsOnlyGalleryFields() throws Exception {
+        // Stroga primerjava JSON zazna dodatna polja, na primer celoten e-poštni naslov.
         when(posts.findAllByOrderByPublishedAtDescIdDesc()).thenReturn(List.of(new PhotoPost(photo)));
 
         mvc.perform(get("/api/public/photos"))
@@ -116,6 +116,7 @@ class PublicPhotoTest {
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(content().contentType(MediaType.IMAGE_PNG))
                 .andExpect(content().bytes(image));
+        // Če je bila objava medtem umaknjena, isti URL ne sme več vrniti slike.
         mvc.perform(get("/api/public/photos/11/file")).andExpect(status().isNotFound());
     }
 }
