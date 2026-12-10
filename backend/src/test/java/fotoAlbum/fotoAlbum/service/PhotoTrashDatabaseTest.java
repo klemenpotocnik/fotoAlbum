@@ -150,7 +150,7 @@ class PhotoTrashDatabaseTest {
         Long expiredId = upload();
         photoService.deletePhoto(expiredId);
         Photo expired = photos.findById(expiredId).orElseThrow();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now().withNano(0);
         expired.setDeletedAt(now.minusDays(30));
         photos.saveAndFlush(expired);
         Long activeId = upload();
