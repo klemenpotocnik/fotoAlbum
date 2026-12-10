@@ -519,3 +519,20 @@ Zgodba in podnalogi: [US-IVAN-01](docs/user-stories.md#us-ivan-01-iskanje-fotogr
 V navigaciji izberi **Koš**. Pri fotografiji izberi lasten ciljni album in klikni **Obnovi**. Fotografije so na voljo 30 dni od izbrisa; nato obnova ni več mogoča. Obnovitev ne objavi slike ponovno. Če nimaš albuma, ga najprej ustvari na domači strani. Čiščenje teče po zagonu in nato vsako uro; ob ugasnjenem backendu se izvede po naslednjem zagonu. Pred uporabo izvedi migracijo `007_photo_trash.sql`.
 
 Zgodba, sprejemni kriteriji in podrobnosti izvedbe: [US-IVAN-02](docs/user-stories_v2.md#us-ivan-02-koš-in-obnova-fotografij).
+
+## Unit testi zaledja
+
+Unit testi so v mapi `backend/src/test/java`.
+Za obe funkcionalnosti so dodani pozitivni in negativni scenariji,
+uporabljeni pa sta tudi anotaciji `@Test` in `@BeforeEach`.
+
+V novi mapi `testiranje` je skupno poročilo z opisi testov,
+odgovornostmi članov in rezultati preverjanja:
+
+[Poročilo o testiranju](testiranje/porocilo_testiranja.md)
+
+Zagon iz mape `backend`:
+
+```powershell
+.\mvnw.cmd test
+```
