@@ -504,6 +504,7 @@ Uporabljaj opisna imena razredov CSS, ohrani povezavo sloga s komponento in prev
 - [Primeri uporabe](docs/primeri-uporabe.md)
 - [Uporabniške zgodbe: podatki in iskanje fotografij](docs/user-stories.md)
 - [Uporabniške zgodbe Vaje 8: javna galerija in koš](docs/user-stories_v2.md)
+- V mapi [Testiranje](docs/testiranje/) je [poročilo o testiranju](docs/testiranje/porocilo_testiranja.md).
 
 
 
