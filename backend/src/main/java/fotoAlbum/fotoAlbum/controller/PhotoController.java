@@ -1,10 +1,12 @@
 
 package fotoAlbum.fotoAlbum.controller;
 
+import fotoAlbum.fotoAlbum.dto.JourneyPhotoResponse;
 import fotoAlbum.fotoAlbum.dto.PhotoResponse;
 import fotoAlbum.fotoAlbum.service.PhotoService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +52,14 @@ public class PhotoController {
                 photoService.getPhotosByAlbumId(albumId, q);
 
         return ResponseEntity.ok(photos);
+    }
+
+    @Operation(summary = "Pridobi podatke fotografij za zemljevid in časovnico albuma")
+    @GetMapping("/{albumId}/journey")
+    public ResponseEntity<List<JourneyPhotoResponse>> getAlbumJourney(@PathVariable Long albumId) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(photoService.getAlbumJourney(albumId));
     }
 
     @Operation(summary = "Izbriši vse fotografije določenega albuma")
