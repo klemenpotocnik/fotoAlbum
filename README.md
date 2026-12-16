@@ -340,9 +340,9 @@ Geslo v primeru zamenjaj z lastnim. Če baza ali račun že obstajata, uporabi n
 
 Pred prvim zagonom aplikacije ustvari bazo `fotoalbum`, kot je prikazano zgoraj, in vanjo dodaj pripravljeno shemo iz datoteke [`backend/database/001_accounts.sql`](backend/database/001_accounts.sql).
 
-V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi izvedi datoteke od `001_accounts.sql` do `007_photo_trash.sql` iz mape `backend/database` v številčnem vrstnem redu.
+V pgAdmin izberi bazo `fotoalbum` in odpri **Query Tool**. Pri novi bazi izvedi datoteke od `001_accounts.sql` do `008_photo_gps.sql` iz mape `backend/database` v številčnem vrstnem redu.
 
-Pri nadgradnji obstoječe baze izvedi manjkajoče migracije v številčnem vrstnem redu. Če imaš že izvedene migracije 001–005, pred zagonom backenda izvedi [`006_photo_posts.sql`](backend/database/006_photo_posts.sql). Ta doda tabelo za objave in ohrani obstoječe fotografije zasebne. Nato izvedi še [`007_photo_trash.sql`](backend/database/007_photo_trash.sql), ki pripravi koš in lastništvo fotografij. Če je migracija 006 že izvedena, izvedi samo 007. Pred migracijo ustavi backend in ga po uspešnem zaključku ponovno zaženi.
+Pri nadgradnji obstoječe baze ustavi backend in izvedi manjkajoče migracije v številčnem vrstnem redu. Če so migracije 001–007 že izvedene, zaženi samo [`008_photo_gps.sql`](backend/database/008_photo_gps.sql). Ta doda neobvezni GPS koordinati v tabelo fotografij. Nato ponovno zaženi backend.
 
 ### 4.4 Nastavitve baze in shranjevanja
 

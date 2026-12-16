@@ -14,13 +14,20 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.drew.imaging.ImageMetadataReader;
+import com.drew.imaging.ImageProcessingException;
+import com.drew.lang.GeoLocation;
 import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
+import com.drew.metadata.exif.GpsDirectory;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 import java.io.IOException;
 import java.nio.file.*;
@@ -30,6 +37,9 @@ import java.util.*;
 @Service
 @Transactional
 public class PhotoService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PhotoService.class);
+    private static final DateTimeFormatter EXIF_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss");
 
     private final PhotoRepository photoRepository;
     private final AlbumRepository albumRepository;
@@ -112,7 +122,7 @@ public class PhotoService {
             Files.createDirectories(uploadDirectory);
 
             // Read EXIF before transferTo may move the temporary file.
-            LocalDateTime dateTaken = getDateTaken(file);
+            Metadata metadata = readMetadata(file);
             file.transferTo(filePath);
 
             // Shranimo podatke v PostgreSQL
@@ -121,7 +131,12 @@ public class PhotoService {
             photo.setOwner(album.getOwner());
             photo.setFilename(file.getOriginalFilename());
             photo.setFilePath(storedFilename);
-            photo.setDateTaken(dateTaken);
+            photo.setDateTaken(getDateTaken(metadata));
+            GeoLocation location = getLocation(metadata);
+            if (location != null) {
+                photo.setLatitude(location.getLatitude());
+                photo.setLongitude(location.getLongitude());
+            }
 
             Photo savedPhoto = photoRepository.save(photo);
 
@@ -143,31 +158,48 @@ public class PhotoService {
         }
     }
 
-    private LocalDateTime getDateTaken(MultipartFile file) {
+    private Metadata readMetadata(MultipartFile file) {
         try (InputStream inputStream = file.getInputStream()) {
+            return ImageMetadataReader.readMetadata(inputStream);
+        } catch (IOException | ImageProcessingException | RuntimeException e) {
+            LOGGER.debug("Could not read photo metadata", e);
+            return new Metadata();
+        }
+    }
 
-            Metadata metadata = ImageMetadataReader.readMetadata(inputStream);
-
-            ExifSubIFDDirectory directory =
-                    metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
-
-            if (directory != null) {
-                String date = directory.getString(
-                        ExifSubIFDDirectory.TAG_DATETIME_ORIGINAL
-                );
-
-                if (date != null) {
-                    return LocalDateTime.parse(
-                            date,
-                            java.time.format.DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss")
-                    );
-                }
-            }
-
-        } catch (Exception e) {
-            System.out.println("Napaka pri branju datuma: " + e.getMessage());
+    private LocalDateTime getDateTaken(Metadata metadata) {
+        ExifSubIFDDirectory directory = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+        String date = directory == null ? null : directory.getString(ExifSubIFDDirectory.TAG_DATETIME_ORIGINAL);
+        if (date == null) {
+            return null;
         }
 
+        try {
+            return LocalDateTime.parse(date, EXIF_DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            LOGGER.debug("Could not parse EXIF capture date", e);
+            return null;
+        }
+    }
+
+    private GeoLocation getLocation(Metadata metadata) {
+        GpsDirectory directory = metadata.getFirstDirectoryOfType(GpsDirectory.class);
+        if (directory == null) {
+            return null;
+        }
+
+        String latitudeRef = directory.getString(GpsDirectory.TAG_LATITUDE_REF);
+        String longitudeRef = directory.getString(GpsDirectory.TAG_LONGITUDE_REF);
+        if (!("N".equalsIgnoreCase(latitudeRef) || "S".equalsIgnoreCase(latitudeRef))
+                || !("E".equalsIgnoreCase(longitudeRef) || "W".equalsIgnoreCase(longitudeRef))) {
+            return null;
+        }
+
+        GeoLocation location = directory.getGeoLocation();
+        if (location != null && Math.abs(location.getLatitude()) <= 90
+                && Math.abs(location.getLongitude()) <= 180) {
+            return location;
+        }
         return null;
     }
 
