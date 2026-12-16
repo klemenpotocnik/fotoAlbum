@@ -36,6 +36,10 @@ public class Photo {
     @Column(name = "creation_date")
     private LocalDateTime dateTaken;
 
+    private Double latitude;
+
+    private Double longitude;
+
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean favorite;
 
