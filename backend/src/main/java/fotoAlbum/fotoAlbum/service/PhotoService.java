@@ -1,6 +1,7 @@
 
 package fotoAlbum.fotoAlbum.service;
 
+import fotoAlbum.fotoAlbum.dto.JourneyPhotoResponse;
 import fotoAlbum.fotoAlbum.dto.PhotoResponse;
 import fotoAlbum.fotoAlbum.dto.PhotoDetailsRequest;
 import fotoAlbum.fotoAlbum.model.*;
@@ -205,18 +206,32 @@ public class PhotoService {
 
 
     public List<PhotoResponse> getPhotosByAlbumId(Long albumId) {
+        return getActivePhotosInOwnedAlbum(albumId).stream()
+                .map(this::toPhotoResponse)
+                .toList();
+    }
 
-        if (!albumRepository.existsByIdAndOwnerId(albumId, current.id())) {
+    public List<JourneyPhotoResponse> getAlbumJourney(Long albumId) {
+        return getActivePhotosInOwnedAlbum(albumId).stream()
+                .map(photo -> {
+                    String title = photo.getTitle();
+                    String displayName = title == null || title.isBlank() ? photo.getFilename() : title;
+                    return new JourneyPhotoResponse(photo.getId(), displayName, photo.getDateTaken(),
+                            photo.getLatitude(), photo.getLongitude());
+                })
+                .toList();
+    }
+
+    private List<Photo> getActivePhotosInOwnedAlbum(Long albumId) {
+        Long ownerId = current.id();
+        if (!albumRepository.existsByIdAndOwnerId(albumId, ownerId)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Album ne obstaja"
             );
         }
 
-        return photoRepository.findByAlbumIdAndAlbumOwnerId(albumId, current.id())
-                .stream()
-                .map(this::toPhotoResponse)
-                .toList();
+        return photoRepository.findByAlbumIdAndAlbumOwnerId(albumId, ownerId);
     }
 
     public List<PhotoResponse> uploadPhotos(
