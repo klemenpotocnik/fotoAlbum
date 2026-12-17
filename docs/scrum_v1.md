@@ -102,8 +102,9 @@ Izbrani dimenziji sta **Interpretable (I)** in **Compartmentalized (C)**. Po pre
 
 [Scrum tabla skupine](https://github.com/users/klemenpotocnik/projects/1).
 Naloge se med dejanskim delom premikajo iz Todo v In Progress in nato v Done.
-Ob prvem pregledu 16. 12. je bil T1 In Progress. Pri ponovnem pregledu sta
-Issues #17 in #18 zaprta, PR #23 in #24 pa združena v main. T3–T6 so še odprti.
+Vseh šest podnalog T1–T6 in glavna zgodba #15 so zaključeni.
+PR #23, #24 in #25 so združeni v main.
+Vseh sedem kartic je na Scrum tabli v stolpcu Done.
 
 Planning poker sva Ivan Kretov in Klemen Potočnik izvedla
 17. 12. 2026, po implementaciji. Potrdila sva naslednje ocene:
@@ -160,10 +161,9 @@ Backend za GPS in journey je zdaj objavljen na main (199fab1, PR #23 in #24).
 Vmesnik je povezan na isti seznam DTO in zaščiteno pot API. Ivan je 17. 12. 2026 v brskalniku preveril prazen album, oznake,
 predoglede, izbiro v obeh smereh, črto med lokacijami in prikaz napake.
 
-Končni preizkus T6 ostane pri Klemnu; T3–T5 naj se označijo Done šele po pregledu
-v brskalniku z delujočim API. Pričakovani primeri: več lokacij, enak čas, 0,0,
-GPS brez datuma, datum brez GPS, prazen album, napaka zahteve in ponovni poskus,
-klik v obeh smereh, fotografija v košu in tuj album.
+Klemen je uspešno opravil končni preizkus T6.
+Rezultati sprejemnih kriterijev AC-3-01–AC-3-05 so zapisani
+v razdelku T6 in potrjeni v Issue #22.
 
 
 ### Posodobitev povezovanja 17. 12. 2026
@@ -182,8 +182,8 @@ resničnih uporabniških sej ali prikaza v brskalniku in ne nadomesti T6.
 
 Planning poker je bil opravljen 17. 12. 2026.
 Klemenova prvotna ročna ocena EPIC je ohranjena zgoraj.
-Za zaključek ostaneta končno preverjanje #22 in pregled ter
-združitev PR #25, nato posodobitev statusov opravljenih nalog.
+Končno preverjanje #22 je zaključeno, PR #25 je združen v main,
+vse naloge pa so zaključene in označene kot Done.
 
 
 ### Rezultat testov zaledja 17. 12. 2026
