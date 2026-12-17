@@ -105,23 +105,19 @@ Naloge se med dejanskim delom premikajo iz Todo v In Progress in nato v Done.
 Ob prvem pregledu 16. 12. je bil T1 In Progress. Pri ponovnem pregledu sta
 Issues #17 in #18 zaprta, PR #23 in #24 pa združena v main. T3–T6 so še odprti.
 
-Ocene 5, 3, 5, 3, 2 in 2 SP v zgornji tabeli so označene kot predlogi.
-Naslednji zapis naj člana dopolnita po dejanskem planning pokerju; prazne celice
-ne pomenijo, da je bil sestanek že opravljen. Prav tako naj Ivan ročno pregleda
-obstoječi oceni EPIC I in C s Klemnom; ocene v tem prispevku niso bile spremenjene.
+Planning poker sva Ivan Kretov in Klemen Potočnik izvedla
+17. 12. 2026, po implementaciji. Potrdila sva naslednje ocene:
 
-| Naloga | Ivanova začetna ocena | Klemenova začetna ocena | Dogovorjena ocena | Razlog za uskladitev |
-| --- | --- | --- | --- | --- |
-| T1 / #17 | | | | |
-| T2 / #18 | | | | |
-| T3 / #19 | | | | |
-| T4 / #20 | | | | |
-| T5 / #21 | | | | |
-| T6 / #22 | | | | |
+| Naloga | Potrjena ocena |
+| --- | ---: |
+| T1 / #17 – Branje in shranjevanje GPS | 5 SP |
+| T2 / #18 – API za podatke potovanja | 3 SP |
+| T3 / #19 – Zemljevid in predogledi | 5 SP |
+| T4 / #20 – Časovnica in povezava lokacij | 3 SP |
+| T5 / #21 – Manjkajoči podatki in napake | 2 SP |
+| T6 / #22 – Končno preverjanje | 2 SP |
 
-Datum planning pokerja: **dopolnita po izvedbi**.
-SP pomeni relativno zahtevnost; ocena zgodbe 4 in seštevek predlogov nalog
-nista isto merilo. Na sestanku naj člana pojasnita ali uskladita uporabljeno lestvico.
+SP označuje relativno zahtevnost, ne števila ur.
 
 ## Ivanov prispevek: T3, T4 in T5
 
@@ -161,8 +157,9 @@ nespreminjanje izvirnega seznama, filtriranje poti, prazen album in prikazno ime
 To so testi podatkovne logike, ne dokaz delovanja zemljevida v brskalniku.
 
 Backend za GPS in journey je zdaj objavljen na main (199fab1, PR #23 in #24).
-Vmesnik je povezan na isti seznam DTO in zaščiteno pot API. Končni ročni preizkus
-v uporabnikovem brskalniku še ni potrjen.
+Vmesnik je povezan na isti seznam DTO in zaščiteno pot API. Ivan je 17. 12. 2026 v brskalniku preveril prazen album, oznake,
+predoglede, izbiro v obeh smereh, črto med lokacijami in prikaz napake. 
+
 Končni preizkus T6 ostane pri Klemnu; T3–T5 naj se označijo Done šele po pregledu
 v brskalniku z delujočim API. Pričakovani primeri: več lokacij, enak čas, 0,0,
 GPS brez datuma, datum brez GPS, prazen album, napaka zahteve in ponovni poskus,
@@ -183,9 +180,10 @@ smereh, varno vstavljanje naslova kot besedila, prazni stanji, napako 503 in
 ponovitev uspešne zahteve. Ta preizkus ne preverja prenosa kartografskih ploščic,
 resničnih uporabniških sej ali prikaza v brskalniku in ne nadomesti T6.
 
-Za zaključek sprinta morata člana izvesti oziroma potrditi planning poker, ročno
-pregledati EPIC, preveriti prikaz v aplikaciji ter posodobiti dejanske statuse
-nalog na tabli. Dokument ne potrjuje opravljenega sestanka brez vajinega zapisa.
+Planning poker je bil opravljen 17. 12. 2026.
+Klemenova prvotna ročna ocena EPIC je ohranjena zgoraj.
+Za zaključek ostaneta končno preverjanje #22 in pregled ter
+združitev PR #25, nato posodobitev statusov opravljenih nalog.
 
 
 ### Rezultat testov zaledja 17. 12. 2026
