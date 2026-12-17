@@ -205,3 +205,49 @@ Po ponovnem zagonu backenda so se podatki ponovno prikazali.
 Z dodatno fotografijo s testnimi EXIF podatki je preverjena črta
 med dvema lokacijama z znanim datumom. Fotografija brez veljavnega
 datuma ni vključena v črto.
+
+## Klemenov prispevek: T1, T2 in T6
+
+### T1 – Branje in shranjevanje GPS koordinat fotografij
+
+Ob nalaganju JPG ali PNG `PhotoService` iz EXIF prebere čas posnetka in GPS.
+Veljavni koordinati shrani v neobvezni polji `latitude` in `longitude`, ki ju
+v PostgreSQL doda [migracija 008](../backend/database/008_photo_gps.sql).
+Če koordinate manjkajo ali so neveljavne, se fotografija vseeno naloži in obe
+polji ostaneta `NULL`. Fotografije, naložene pred nadgradnjo, obdržijo že
+shranjeni čas posnetka.
+
+`PhotoUploadMetadataTest` s šestimi primeri preverja shranjevanje časa in koordinat pri JPG
+in PNG, predznaka koordinat, veljavnost para `(0, 0)` in nalaganje slik z
+manjkajočimi ali neveljavnimi metapodatki. Na ločeni testni bazi PostgreSQL
+je bila migracija uspešno izvedena dvakrat. Obstoječa fotografija je obdržala
+datum in prazni GPS polji, že shranjene koordinate pa so se ohranile.
+[Issue #17](https://github.com/klemenpotocnik/fotoAlbum/issues/17) · [PR #23](https://github.com/klemenpotocnik/fotoAlbum/pull/23)
+
+### T2 – API za podatke zemljevida in časovnice
+
+`GET /api/albums/{albumId}/journey` vrne `id`, `displayName`, `dateTaken`,
+`latitude` in `longitude` za aktivne fotografije lastnega albuma. Pri praznem
+naslovu uporabi izvirno ime datoteke. Manjkajoči metapodatki so v odgovoru `null`.
+Strežnik pošlje `Cache-Control: no-store`. Za sličice vmesnik uporabi obstoječo
+zaščiteno pot `/api/photos/{id}/file`.
+
+`PhotoJourneyApiTest` s petimi primeri MockMvc preverja obliko odgovora in glavo predpomnilnika,
+izločitev fotografij iz koša in drugih albumov, prazen lasten album (`200` in
+`[]`), tuj ali neobstoječ album (`404`) ter zahtevo brez prijave (`401`).
+[Issue #18](https://github.com/klemenpotocnik/fotoAlbum/issues/18) · [PR #24](https://github.com/klemenpotocnik/fotoAlbum/pull/24)
+
+### T6 – Končno preverjanje zemljevida in časovnice
+
+Po ročnem preverjanju v povezani aplikaciji je Klemen potrdil, da funkcionalnost
+deluje. Preverjanje dostopa dopolnjujejo avtomatizirani testi zaledja.
+
+| Sprejemni kriterij | Rezultat preverjanja |
+| --- | --- |
+| `AC-3-01` – Prikaz lokacije fotografije | Uspešno. Fotografije z GPS imajo oznake, klik pa prikaže sličico in naslov oziroma ime datoteke. |
+| `AC-3-02` – Izbira fotografije | Uspešno. Fotografije so na časovnici razvrščene po času posnetka, izbira pa deluje v obeh smereh med zemljevidom in časovnico. |
+| `AC-3-03` – Povezava lokacij | Uspešno. Črta poveže lokacije po vrstnem redu posnetkov. |
+| `AC-3-04` – Manjkajoči metapodatki | Uspešno. Fotografija samo s časom se prikaže na časovnici, fotografija samo z GPS na zemljevidu. Prazna prikaza imata pojasnili. |
+| `AC-3-05` – Dostop do potovanja | Uspešno. API izloči fotografije v košu in za podatke tujega albuma vrne `404`. Zaščitena pot do slik prav tako preverja lastništvo in stanje fotografije. |
+
+[Issue #22 – Končno preverjanje zemljevida in časovnice](https://github.com/klemenpotocnik/fotoAlbum/issues/22)
