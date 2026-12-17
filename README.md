@@ -536,3 +536,20 @@ Zagon iz mape `backend`:
 ```powershell
 .\mvnw.cmd test
 ```
+
+## Scrum: zemljevid in časovnica potovanja
+
+Načrt sprinta, sprejemni kriteriji, razdelitev nalog in stanje preverjanja so v
+[docs/scrum_v1.md](docs/scrum_v1.md). V albumu je dodan zavihek **Potovanje**
+z zemljevidom Leaflet, predogledom fotografij in časovnico.
+Po prevzemu sprememb v mapi `frontend` izvedi `npm ci`.
+Zavihek uporablja `GET /api/albums/{albumId}/journey` iz Klemenovega dela.
+Pred zagonom na obstoječi bazi izvedi migracijo `008_photo_gps.sql`.
+Koordinate se preberejo ob novih nalaganjih fotografij. Za podlago OpenStreetMap
+je potrebna internetna povezava.
+
+Preverjanje logike časovnice iz mape `frontend`:
+
+```powershell
+node --test tests/journey.test.mjs
+```

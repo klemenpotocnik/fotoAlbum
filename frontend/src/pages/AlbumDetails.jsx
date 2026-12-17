@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router';
 import { getAlbumById } from '../services/albumService';
 import { getPhotosByAlbumId, uploadPhotos, deletePhoto, deleteAllPhotos } from '../services/photoService';
 import PhotoGallery from '../components/PhotoGallery';
+import AlbumJourney from '../components/journey/AlbumJourney';
 import PhotoSearchForm from '../components/photos/PhotoSearchForm';
 import PhotoUploadModal from '../components/PhotoUploadModal';
 import PhotoDeleteModal from '../components/PhotoDeleteModal';
@@ -17,6 +18,7 @@ function AlbumDetails() {
 
 function AlbumDetailsContent({ id }) {
 
+    const [view, setView] = useState('photos');
     const [album, setAlbum] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -179,6 +181,13 @@ function AlbumDetailsContent({ id }) {
                 Datum ustvarjanja: {album.createdAt}
             </p>
 
+            <div className="album-view-switch" role="group" aria-label="Pogled albuma">
+                <button aria-pressed={view === 'photos'} onClick={() => setView('photos')}>Fotografije</button>
+                <button aria-pressed={view === 'journey'} onClick={() => setView('journey')}>Potovanje</button>
+            </div>
+
+            {view === 'journey' && <AlbumJourney albumId={id} />}
+            {view === 'photos' && <>
             <div className="photos-header">
                 <h2>Fotografije</h2>
 
@@ -218,6 +227,8 @@ function AlbumDetailsContent({ id }) {
                     onPhotoClick={setSelectedPhotoId}
                 />
             )}
+
+            </>}
 
             {isUploadModalOpen && (
                 <PhotoUploadModal
