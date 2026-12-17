@@ -158,7 +158,7 @@ To so testi podatkovne logike, ne dokaz delovanja zemljevida v brskalniku.
 
 Backend za GPS in journey je zdaj objavljen na main (199fab1, PR #23 in #24).
 Vmesnik je povezan na isti seznam DTO in zaščiteno pot API. Ivan je 17. 12. 2026 v brskalniku preveril prazen album, oznake,
-predoglede, izbiro v obeh smereh, črto med lokacijami in prikaz napake. 
+predoglede, izbiro v obeh smereh, črto med lokacijami in prikaz napake.
 
 Končni preizkus T6 ostane pri Klemnu; T3–T5 naj se označijo Done šele po pregledu
 v brskalniku z delujočim API. Pričakovani primeri: več lokacij, enak čas, 0,0,
